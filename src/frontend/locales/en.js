@@ -479,7 +479,6 @@ export default {
   durableObjectsOutboundWebSocketMessages: 'DO Outbound WebSocket Messages',
   billingRatioOneToOne: '1:1 billed',
   billingRatioWebSocketIncoming: '20:1 billed',
-  billingRatioIncludedInMessages: 'included in inbound messages',
   billingRatioNotBilled: 'not billed',
   rawRequests: 'raw',
   durableObjectsDuration: 'DO Duration (GB-s)',

@@ -66,7 +66,7 @@ assert.equal(estimateDurableObjectsBillableRequests({
   hibernationWakeups: 20,
   inboundWebSocketMessages: 21,
   outboundWebSocketMessages: 1000
-}), 14);
+}), 15);
 
 const usage = summarizeDurableObjectsUsage([
   { dimensions: { type: 'fetch' }, sum: { requests: 10 } },
@@ -83,7 +83,7 @@ assert.deepEqual(usage, {
   inboundWebSocketMessages: 40,
   outboundWebSocketMessages: 120,
   rawRequests: 51,
-  billableRequests: 12
+  billableRequests: 15
 });
 
 assert.equal(isValidThemeOptions({}), true);

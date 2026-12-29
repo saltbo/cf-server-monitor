@@ -479,7 +479,6 @@ export default {
   durableObjectsOutboundWebSocketMessages: 'DO Outbound WebSocket 訊息',
   billingRatioOneToOne: '1:1 計費',
   billingRatioWebSocketIncoming: '20:1 計費',
-  billingRatioIncludedInMessages: '已含在傳入訊息中',
   billingRatioNotBilled: '不計費',
   rawRequests: '原始',
   durableObjectsDuration: 'DO 時長 (GB-s)',

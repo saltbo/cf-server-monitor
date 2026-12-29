@@ -479,7 +479,6 @@ export default {
   durableObjectsOutboundWebSocketMessages: 'DO 送信 WebSocket メッセージ',
   billingRatioOneToOne: '1:1 課金',
   billingRatioWebSocketIncoming: '20:1 課金',
-  billingRatioIncludedInMessages: '受信メッセージに含む',
   billingRatioNotBilled: '課金なし',
   rawRequests: '実数',
   durableObjectsDuration: 'DO 実行時間 (GB-s)',

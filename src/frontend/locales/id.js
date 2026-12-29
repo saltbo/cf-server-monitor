@@ -479,7 +479,6 @@ export default {
   durableObjectsOutboundWebSocketMessages: 'Pesan WebSocket Keluar DO',
   billingRatioOneToOne: 'ditagih 1:1',
   billingRatioWebSocketIncoming: 'ditagih 20:1',
-  billingRatioIncludedInMessages: 'termasuk dalam pesan masuk',
   billingRatioNotBilled: 'tidak ditagih',
   rawRequests: 'mentah',
   durableObjectsDuration: 'Durasi DO (GB-s)',
