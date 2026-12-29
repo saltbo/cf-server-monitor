@@ -263,7 +263,6 @@ test('Durable Object rechecks Agent WSS schedule before accepting a socket', asy
   const body = await response.json();
   assert.equal(body.text, 'wss_schedule_inactive');
   assert.equal(body.connection_mode, 'http');
-  assert.equal(broadcaster.standardAgentWebSocketCount, 0);
 });
 
 test('Durable Object rejects Agent WSS upgrade when report is disabled', async () => {
@@ -286,7 +285,6 @@ test('Durable Object rejects Agent WSS upgrade when report is disabled', async (
   assert.equal(body.code, 409);
   assert.equal(body.text, 'wss_disabled');
   assert.equal(body.connection_mode, 'http');
-  assert.equal(broadcaster.standardAgentWebSocketCount, 0);
 });
 
 test('WSS agent config state only requests ack for fields in current report', () => {
@@ -299,50 +297,6 @@ test('WSS agent config state only requests ack for fields in current report', ()
     broadcaster._getAgentConfigState({ config_md5: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, { configSchema: '3', configMd5: 'none' }),
     { schema: '3', md5: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', requested: true }
   );
-});
-
-test('WSS agent standard WebSocket adapter preserves attachment state', async () => {
-  const broadcaster = makeBroadcaster();
-  const listeners = {};
-  const sent = [];
-  let accepted = false;
-  const server = {
-    accept() {
-      accepted = true;
-    },
-    send(message) {
-      sent.push(message);
-    },
-    close() {},
-    addEventListener(type, handler) {
-      listeners[type] = handler;
-    }
-  };
-
-  let finish;
-  const handled = new Promise(resolve => {
-    finish = resolve;
-  });
-  broadcaster._handleAgentReportMessage = async (ws, rawMessage, attachment) => {
-    assert.equal(rawMessage, '{"metrics":{}}');
-    assert.equal(attachment.kind, 'agent-report');
-    ws.serializeAttachment({ ...attachment, authenticated: true, serverId: 'server-1' });
-    ws.send('ok');
-    finish();
-  };
-
-  const ws = broadcaster._acceptStandardAgentWebSocket(server, { kind: 'agent-report' });
-  assert.equal(accepted, true);
-  assert.equal(broadcaster.standardAgentWebSocketCount, 1);
-
-  listeners.message({ data: '{"metrics":{}}' });
-  await handled;
-
-  assert.equal(ws.deserializeAttachment().serverId, 'server-1');
-  assert.deepEqual(sent, ['ok']);
-
-  listeners.close();
-  assert.equal(broadcaster.standardAgentWebSocketCount, 0);
 });
 
 test('WSS agent ack suggests configured realtime or idle report interval', () => {
@@ -422,6 +376,9 @@ test('WSS agent context uses current report interval from payload', async () => 
   });
   let serialized = null;
   const context = await broadcaster._resolveAgentContext({
+    deserializeAttachment() {
+      return null;
+    },
     serializeAttachment(value) {
       serialized = value;
     }
@@ -463,6 +420,9 @@ test('WSS agent context keeps an authenticated session when server lookup throws
   let serialized = null;
 
   const context = await broadcaster._resolveAgentContext({
+    deserializeAttachment() {
+      return null;
+    },
     serializeAttachment(value) {
       serialized = value;
     },
@@ -504,6 +464,9 @@ test('WSS agent context asks the agent to retry when lookup throws before auth',
   });
 
   const context = await broadcaster._resolveAgentContext({
+    deserializeAttachment() {
+      return null;
+    },
     serializeAttachment() {},
     send(message) {
       sent.push(JSON.parse(message));
@@ -568,6 +531,9 @@ test('WSS agent context closes and clears caches when server no longer exists', 
   broadcaster.latestReportUpdates.set('deleted-server-test', {});
 
   const context = await broadcaster._resolveAgentContext({
+    deserializeAttachment() {
+      return null;
+    },
     serializeAttachment() {
       throw new Error('attachment should not be serialized for a deleted server');
     },
@@ -1263,7 +1229,7 @@ test('history metrics apply configured aggregation policies to batched POST samp
   assert.equal(metrics.disk.read_bps, 80 * 1024 * 1024);
 });
 
-test('WSS history persistence carries pending history aggregates into next D1 write', async () => {
+test('WSS history persistence carries pending history aggregates into next D1 write across hibernation', async () => {
   const savedRows = [];
   const db = {
     prepare() {
@@ -1279,7 +1245,7 @@ test('WSS history persistence carries pending history aggregates into next D1 wr
       };
     }
   };
-  const broadcaster = makeBroadcaster([], { DB: db });
+  let broadcaster = makeBroadcaster([], { DB: db });
   const originalNow = Date.now;
   let now = Date.UTC(2026, 0, 1, 0, 0, 0);
   let attachment = {
@@ -1315,6 +1281,7 @@ test('WSS history persistence carries pending history aggregates into next D1 wr
     assert.equal(savedRows.length, 0);
 
     now += 61_000;
+    broadcaster = makeBroadcaster([], { DB: db });
     const persisted = await broadcaster._persistAgentHistoryIfDue(ws, attachment, {
       serverId: 'server-1',
       historyPartitionId: 42,
