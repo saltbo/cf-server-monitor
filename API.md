@@ -1299,7 +1299,7 @@ Header：`X-Turnstile-Token: <token>`（当 `site_options.turnstile_enabled` 或
       "rowsRead": 12345,
       "rowsWritten": 678,
       "workersRequests": 1234,
-      "durableObjectsRequests": 1420,
+      "durableObjectsRequests": 1020,
       "durableObjectsHttpRequests": 1000,
       "durableObjectsHibernationWakeups": 400,
       "durableObjectsInboundWebSocketMessages": 400,
@@ -1313,7 +1313,7 @@ Header：`X-Turnstile-Token: <token>`（当 `site_options.turnstile_enabled` 或
       "rowsRead": 23456,
       "rowsWritten": 789,
       "workersRequests": 2345,
-      "durableObjectsRequests": 2630,
+      "durableObjectsRequests": 2030,
       "durableObjectsHttpRequests": 2000,
       "durableObjectsHibernationWakeups": 600,
       "durableObjectsInboundWebSocketMessages": 600,
@@ -1328,7 +1328,7 @@ Header：`X-Turnstile-Token: <token>`（当 `site_options.turnstile_enabled` 或
 }
 ```
 
-> ~~响应会返回日期、套餐限额、剩余额度、数据库数量和 Account ID。~~ **2026-07-26 修订**：当前返回两个时间范围的 `rowsRead`、`rowsWritten`、`workersRequests`、`durableObjectsRequests`、`durableObjectsDuration`；额度由前端自行展示，不属于 API 响应。`durableObjectsDuration` 单位为 GB-s。**2026-08-15 修订**：`durableObjectsRequests` 为计费请求数估算值：`durableObjectsHttpRequests` 与 `durableObjectsHibernationWakeups` 按 `1:1` 计入，`durableObjectsInboundWebSocketMessages` 按 `20:1` 折算计入，`durableObjectsOutboundWebSocketMessages` 仅返回数量但不计入请求计费。`durableObjectsRawRequests` 为 `durableObjectsInvocationsAdaptiveGroups` 返回的原始 Durable Objects invocation request 总数，包含 HTTP/升级请求与 Hibernation 唤醒。
+> ~~响应会返回日期、套餐限额、剩余额度、数据库数量和 Account ID。~~ **2026-07-26 修订**：当前返回两个时间范围的 `rowsRead`、`rowsWritten`、`workersRequests`、`durableObjectsRequests`、`durableObjectsDuration`；额度由前端自行展示，不属于 API 响应。`durableObjectsDuration` 单位为 GB-s。**2026-08-15 修订**：`durableObjectsRequests` 为计费请求数估算值：`durableObjectsHttpRequests` 按 `1:1` 计入，`durableObjectsHibernationWakeups` 由入站消息触发，仅返回数量，不重复计入，`durableObjectsInboundWebSocketMessages` 按 `20:1` 折算计入，`durableObjectsOutboundWebSocketMessages` 仅返回数量但不计入请求计费。`durableObjectsRawRequests` 为 `durableObjectsInvocationsAdaptiveGroups` 返回的原始 Durable Objects invocation request 总数，包含 HTTP/升级请求与 Hibernation 唤醒。
 >
 > **统计窗口**：`today` 为 UTC 当日 `00:00:00` 至 `23:59:59`；`yesterday` 为 UTC 昨日 `00:00:00` 至 `23:59:59`。
 

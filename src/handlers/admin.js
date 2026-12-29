@@ -324,11 +324,10 @@ export function estimateDurableObjectsBillableRequests(breakdown = {}) {
   }
 
   const httpRequests = toUsageNumber(breakdown.httpRequests);
-  const hibernationWakeups = toUsageNumber(breakdown.hibernationWakeups);
   const inboundWebSocketMessages = toUsageNumber(breakdown.inboundWebSocketMessages);
 
+  // 休眠唤醒就是入站消息触发的调用，消息已按 20:1 计入，再加一次会重复计费。
   return Math.ceil(httpRequests) +
-    Math.ceil(hibernationWakeups) +
     estimateDurableObjectsWebSocketBillableRequests(inboundWebSocketMessages);
 }
 
