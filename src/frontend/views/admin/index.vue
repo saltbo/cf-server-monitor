@@ -911,7 +911,7 @@ const getDurableObjectsUsageRows = (usage = {}) => ([
   {
     key: 'hibernation',
     label: trans.value.durableObjectsHibernationWakeups,
-    value: `${formatNumber(usage.durableObjectsHibernationWakeups)} · ${trans.value.billingRatioOneToOne}`
+    value: `${formatNumber(usage.durableObjectsHibernationWakeups)} · ${trans.value.billingRatioIncludedInMessages}`
   },
   {
     key: 'inbound-ws',
