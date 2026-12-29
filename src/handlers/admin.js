@@ -324,11 +324,13 @@ export function estimateDurableObjectsBillableRequests(breakdown = {}) {
   }
 
   const httpRequests = toUsageNumber(breakdown.httpRequests);
+  const hibernationWakeups = toUsageNumber(breakdown.hibernationWakeups);
   const inboundWebSocketMessages = toUsageNumber(breakdown.inboundWebSocketMessages);
 
-  // 休眠唤醒就是入站消息触发的调用，消息已按 20:1 计入，再加一次会重复计费。
+  // 经 Hibernation API 收到的消息只出现在 hibernation 调用数中，不计入 inboundWebsocketMsgCount，
+  // 两者互不重叠，都是按 20:1 计费的 WebSocket 消息。
   return Math.ceil(httpRequests) +
-    estimateDurableObjectsWebSocketBillableRequests(inboundWebSocketMessages);
+    estimateDurableObjectsWebSocketBillableRequests(hibernationWakeups + inboundWebSocketMessages);
 }
 
 export function summarizeDurableObjectsUsage(invocationGroups = [], periodicGroups = []) {
